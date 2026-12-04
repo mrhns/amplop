@@ -6,7 +6,7 @@ Aplikasi pencatatan dan pencarian amplop pernikahan berbasis PWA dengan database
 
 - **PWA**: dapat dipasang ke layar utama (*Add to Home Screen*) dan app shell tetap terbuka saat offline.
 - **Database bersama (Supabase)**: semua pengunjung dapat melihat daftar, mencari nama secara langsung, mengurutkan, dan melihat detail.
-- **Akses admin aman**: tambah, edit, dan hapus amplop dilindungi oleh Row Level Security (RLS) dan login *magic link* email admin.
+- **Akses admin aman**: tambah, edit, dan hapus amplop dilindungi oleh Row Level Security (RLS) dan login email + password admin.
 - **Sesuai PRD**: form 3 input (Nama, Nominal Rupiah positif, Keterangan opsional), nama duplikat diizinkan, konfirmasi hapus, dan dashboard tanpa total/rata-rata uang.
 
 ## 1. Setup Supabase
@@ -14,10 +14,8 @@ Aplikasi pencatatan dan pencarian amplop pernikahan berbasis PWA dengan database
 1. Buat proyek baru di [Supabase](https://supabase.com).
 2. Buka **SQL Editor**, salin isi [supabase/schema.sql](supabase/schema.sql), ganti `admin@example.com` dengan email admin yang Anda gunakan, lalu jalankan (*Run*).
 3. Buka **Authentication > Providers > Email** dan pastikan Email provider aktif.
-4. Buka **Authentication > URL Configuration**:
-   - **Site URL**: `https://<username>.github.io/<nama-repo>/` (atau URL custom domain Anda).
-   - **Redirect URLs**: tambahkan `https://<username>.github.io/<nama-repo>/**` dan `http://localhost:8080/**` (untuk pengujian lokal).
-5. Buka **Project Settings > API** dan salin **Project URL** serta **anon public key** (jangan gunakan `service_role` key di kode klien).
+4. Buka **Authentication > Users > Add user > Create new user**, masukkan email admin (sama dengan yang ada di `schema.sql`) dan password pilihan Anda, lalu centang **Auto Confirm User**.
+5. Buka **Project Settings > API** (atau **API Keys**) dan salin **Project URL** serta **anon public / publishable key** (jangan pernah gunakan `service_role` atau `sb_secret_...` key di kode klien maupun GitHub Pages).
 
 ## 2. Jalankan Lokal
 

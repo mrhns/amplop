@@ -83,14 +83,24 @@
 
   function initSupabase() {
     const cfg = window.APP_CONFIG;
-    const hasValues = cfg && cfg.supabaseUrl && cfg.supabaseAnonKey &&
-      !cfg.supabaseUrl.includes('YOUR_PROJECT_REF') &&
-      !cfg.supabaseAnonKey.includes('YOUR_SUPABASE_ANON_KEY');
+    const rawUrl = (cfg?.supabaseUrl || '').trim().replace(/\/+$/, '');
+    const rawKey = (cfg?.supabaseAnonKey || '').trim();
+    const hasValues = rawUrl && rawKey &&
+      !rawUrl.includes('YOUR_PROJECT_REF') &&
+      !rawUrl.includes('abcdefghijklmno.supabase.co') &&
+      !rawKey.includes('YOUR_SUPABASE_ANON_KEY');
 
     if (!hasValues) {
       isConfigured = false;
       updateConnectionUI();
-      setStatusBanner('Konfigurasi Supabase belum diisi. Salin config.example.js menjadi config.js dan isi URL serta anon key proyek Supabase Anda.', 'info');
+      setStatusBanner('Konfigurasi Supabase belum valid. Periksa SUPABASE_URL dan SUPABASE_ANON_KEY (gunakan URL proyek Anda, bukan URL contoh).', 'info');
+      return false;
+    }
+
+    if (rawKey.startsWith('sb_secret_')) {
+      isConfigured = false;
+      updateConnectionUI();
+      setStatusBanner('Keamanan: SUPABASE_ANON_KEY tidak boleh memakai kunci rahasia (sb_secret_). Ganti dengan kunci anon public / sb_publishable_ di GitHub Variables atau config.js.', 'error');
       return false;
     }
 
@@ -101,7 +111,7 @@
       return false;
     }
 
-    supabaseClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+    supabaseClient = window.supabase.createClient(rawUrl, rawKey);
     isConfigured = true;
     updateConnectionUI();
     return true;
@@ -110,8 +120,15 @@
   function mapErrorMessage(error, fallback) {
     if (!navigator.onLine) return 'Anda sedang offline. Sambungkan internet untuk mengakses database bersama.';
     const msg = String(error?.message || '');
-    if (error?.code === '42501' || msg.toLowerCase().includes('row-level security')) {
+    const lower = msg.toLowerCase();
+    if (error?.code === '42501' || lower.includes('row-level security')) {
       return 'Akses ditolak. Pastikan email Anda terdaftar sebagai admin pada policy Supabase.';
+    }
+    if (lower.includes('invalid login credentials')) {
+      return 'Email atau password admin salah.';
+    }
+    if (lower.includes('failed to fetch')) {
+      return `${fallback}: tidak dapat menghubungi server Supabase. Periksa koneksi atau SUPABASE_URL.`;
     }
     return msg ? `${fallback}: ${msg}` : fallback;
   }
@@ -288,37 +305,45 @@
 
   function openLoginModal() {
     if (!supabaseClient) {
-      toast('Supabase belum dikonfigurasi. Periksa config.js.', 'error');
+      toast('Supabase belum dikonfigurasi dengan benar. Periksa banner status.', 'error');
       return;
     }
-    $('#modalRoot').innerHTML = `<div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginTitle"><div class="modal"><h2 id="loginTitle">Masuk Admin</h2><p>Masukkan email admin untuk menerima tautan masuk (magic link).</p><form id="loginForm" novalidate><div class="field"><label for="adminEmail">Email admin <b>*</b></label><input id="adminEmail" type="email" autocomplete="email" placeholder="admin@example.com" required /><small class="error" id="loginError"></small></div><div class="modal-actions"><button type="button" class="secondary-button" id="cancelLogin">Batal</button><button type="submit" class="primary-button" id="sendMagicLink">Kirim Tautan</button></div></form></div></div>`;
+    $('#modalRoot').innerHTML = `<div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginTitle"><div class="modal"><h2 id="loginTitle">Masuk Admin</h2><p>Masuk dengan email dan password admin yang terdaftar di Supabase.</p><form id="loginForm" novalidate><div class="field"><label for="adminEmail">Email admin <b>*</b></label><input id="adminEmail" type="email" autocomplete="email" placeholder="admin@example.com" required /></div><div class="field"><label for="adminPassword">Password <b>*</b></label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Masukkan password" required /><small class="error" id="loginError"></small></div><div class="modal-actions"><button type="button" class="secondary-button" id="cancelLogin">Batal</button><button type="submit" class="primary-button" id="submitLogin">Masuk</button></div></form></div></div>`;
     setTimeout(() => $('#adminEmail')?.focus(), 50);
     $('#cancelLogin').onclick = () => { $('#modalRoot').innerHTML = ''; };
     $('#loginForm').onsubmit = async (e) => {
       e.preventDefault();
       const email = $('#adminEmail').value.trim();
+      const password = $('#adminPassword').value;
       if (!email) {
         $('#loginError').textContent = 'Email wajib diisi.';
         $('#adminEmail').focus();
         return;
       }
+      if (!password) {
+        $('#loginError').textContent = 'Password wajib diisi.';
+        $('#adminPassword').focus();
+        return;
+      }
       $('#loginError').textContent = '';
-      const btn = $('#sendMagicLink');
+      const btn = $('#submitLogin');
       btn.disabled = true;
-      btn.textContent = 'Mengirim...';
-      const redirectTo = window.location.href.split('#')[0];
-      const { error } = await supabaseClient.auth.signInWithOtp({
+      btn.textContent = 'Memproses...';
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
         email,
-        options: { emailRedirectTo: redirectTo },
+        password,
       });
       if (error) {
         btn.disabled = false;
-        btn.textContent = 'Kirim Tautan';
-        $('#loginError').textContent = mapErrorMessage(error, 'Gagal mengirim tautan masuk');
+        btn.textContent = 'Masuk';
+        $('#loginError').textContent = mapErrorMessage(error, 'Gagal masuk');
         return;
       }
+      currentSession = data?.session || null;
       $('#modalRoot').innerHTML = '';
-      toast('Tautan masuk telah dikirim ke email Anda. Periksa inbox atau spam.');
+      updateAuthUI();
+      renderTable();
+      toast('Berhasil masuk sebagai admin.');
     };
   }
 
