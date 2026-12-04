@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#862444" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Buku Amplop Digital</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navigasi utama">
+      <a class="brand" href="#dashboard" data-route="dashboard"><span class="brand-mark">A</span><span>Buku <strong>Amplop</strong></span></a>
+      <nav class="nav-list">
+        <a href="#dashboard" class="nav-link active" data-route="dashboard"><span class="nav-icon">⌂</span>Dashboard</a>
+        <a href="#add" class="nav-link" data-route="add" data-admin-only hidden><span class="nav-icon">＋</span>Tambah Amplop</a>
+        <a href="#envelopes" class="nav-link" data-route="envelopes"><span class="nav-icon">▤</span>Daftar Amplop</a>
+      </nav>
+      <div class="sidebar-auth">
+        <div id="authUserInfo" class="auth-user" hidden></div>
+        <button id="authActionBtn" type="button" class="auth-button">Masuk Admin</button>
+      </div>
+      <div class="sidebar-foot"><span class="dot" id="connectionDot"></span> <span id="connectionLabel">Database bersama (Supabase)</span></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="mobile-header">
+        <button id="menuButton" class="icon-button" aria-label="Buka menu">☰</button>
+        <a class="brand" href="#dashboard" data-route="dashboard"><span class="brand-mark">A</span><span>Buku Amplop</span></a>
+        <button id="mobileAuthBtn" type="button" class="small-button mobile-auth-btn">Admin</button>
+      </header>
+
+      <div id="statusBanner" class="status-banner" role="status" hidden></div>
+
+      <section id="dashboard" class="view active-view">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">Pencatatan pemberian</p>
+            <h1>Selamat datang</h1>
+            <p class="muted">Simpan setiap pemberian dengan rapi, lalu temukan kembali dalam hitungan detik.</p>
+          </div>
+          <button class="primary-button" data-go="add" data-admin-only hidden><span>＋</span> Tambah Amplop</button>
+        </div>
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-icon rose">✉</div><div><p>Total catatan</p><strong id="totalRecords">0</strong><span>Amplop tercatat</span></div></article>
+          <article class="stat-card"><div class="stat-icon gold">♙</div><div><p>Nama pemberi</p><strong id="uniqueGivers">0</strong><span>Orang tercatat</span></div></article>
+        </div>
+        <section class="search-hero">
+          <div>
+            <p class="eyebrow">Fitur utama</p>
+            <h2>Cari nama pemberi</h2>
+            <p>Masukkan nama untuk melihat catatan amplop secara langsung.</p>
+          </div>
+          <label class="search-box"><span>⌕</span><input id="dashboardSearch" type="search" autocomplete="off" placeholder="Cari nama, misalnya Budi..." /><kbd>⌘ K</kbd></label>
+        </section>
+        <section class="content-card latest-card">
+          <div class="section-title">
+            <div><h2>Catatan terbaru</h2><p>Amplop yang terakhir ditambahkan</p></div>
+            <button class="text-button" data-go="envelopes">Lihat semua <span>→</span></button>
+          </div>
+          <div id="latestRecords" class="record-list"></div>
+        </section>
+      </section>
+
+      <section id="add" class="view">
+        <div class="page-heading compact">
+          <div>
+            <p class="eyebrow">Pencatatan baru</p>
+            <h1 id="addPageTitle">Tambah amplop</h1>
+            <p class="muted">Isi tiga informasi berikut untuk menyimpan catatan baru.</p>
+          </div>
+        </div>
+        <div id="adminGateNotice" class="content-card gate-card" hidden>
+          <h2>Akses Admin Diperlukan</h2>
+          <p class="muted">Hanya admin yang masuk yang dapat menambah, mengubah, atau menghapus catatan amplop.</p>
+          <div class="gate-actions">
+            <button type="button" class="secondary-button" data-go="envelopes">Lihat Daftar Amplop</button>
+            <button type="button" class="primary-button" id="gateLoginBtn">Masuk Admin</button>
+          </div>
+        </div>
+        <form id="envelopeForm" class="form-card" novalidate>
+          <input type="hidden" id="recordId" />
+          <div class="form-header"><div class="form-illustration">✉</div><div><h2 id="formTitle">Informasi pemberi</h2><p>Kolom bertanda <b>*</b> wajib diisi.</p></div></div>
+          <div class="field"><label for="giverName">Nama pemberi <b>*</b></label><input id="giverName" name="giverName" maxlength="255" placeholder="Contoh: Budi Santoso" required /><small class="error" id="nameError"></small></div>
+          <div class="field"><label for="amount">Nominal <b>*</b></label><div class="currency-input"><span>Rp</span><input id="amount" name="amount" inputmode="numeric" autocomplete="off" placeholder="0" required /></div><small class="hint">Masukkan angka positif. Nominal akan diformat sebagai Rupiah.</small><small class="error" id="amountError"></small></div>
+          <div class="field"><label for="notes">Keterangan <em>Opsional</em></label><textarea id="notes" name="notes" maxlength="1000" rows="4" placeholder="Contoh: Teman ayah"></textarea></div>
+          <div class="form-actions"><button type="button" class="secondary-button" data-go="dashboard">Batal</button><button type="submit" class="primary-button" id="submitButton">Simpan Amplop <span>→</span></button></div>
+        </form>
+      </section>
+
+      <section id="envelopes" class="view">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">Arsip pemberian</p>
+            <h1>Daftar amplop</h1>
+            <p class="muted">Kelola semua catatan amplop yang telah disimpan.</p>
+          </div>
+          <button class="primary-button" data-go="add" data-admin-only hidden><span>＋</span> Tambah Amplop</button>
+        </div>
+        <section class="content-card table-card">
+          <div class="table-toolbar">
+            <label class="search-box table-search"><span>⌕</span><input id="listSearch" type="search" autocomplete="off" placeholder="Cari nama pemberi..." /></label>
+            <label class="sort-select">Urutkan <select id="sortRecords"><option value="newest">Terbaru</option><option value="name-asc">Nama A–Z</option><option value="name-desc">Nama Z–A</option><option value="amount-desc">Nominal tertinggi</option><option value="amount-asc">Nominal terendah</option></select></label>
+          </div>
+          <p id="resultCount" class="result-count"></p>
+          <div id="tableRecords"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+  <div id="modalRoot"></div>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
