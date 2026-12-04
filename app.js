@@ -122,7 +122,7 @@
     const msg = String(error?.message || '');
     const lower = msg.toLowerCase();
     if (error?.code === '42501' || lower.includes('row-level security')) {
-      return 'Akses ditolak. Pastikan email Anda terdaftar sebagai admin pada policy Supabase.';
+      return `Akses ditolak. Pastikan email Anda terdaftar sebagai admin dan memiliki izin tabel di Supabase.${msg ? ` (${msg})` : ''}`;
     }
     if (lower.includes('invalid login credentials')) {
       return 'Email atau password admin salah.';

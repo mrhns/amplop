@@ -59,7 +59,7 @@
             <h2>Cari nama pemberi</h2>
             <p>Masukkan nama untuk melihat catatan amplop secara langsung.</p>
           </div>
-          <label class="search-box"><span>⌕</span><input id="dashboardSearch" type="search" autocomplete="off" placeholder="Cari nama, misalnya Budi..." /><kbd>⌘ K</kbd></label>
+          <label class="search-box"><span>⌕</span><input id="dashboardSearch" type="search" autocomplete="off" placeholder="Cari nama, misalnya Ahmad..." /><kbd>⌘ K</kbd></label>
         </section>
         <section class="content-card latest-card">
           <div class="section-title">
@@ -89,7 +89,7 @@
         <form id="envelopeForm" class="form-card" novalidate>
           <input type="hidden" id="recordId" />
           <div class="form-header"><div class="form-illustration">✉</div><div><h2 id="formTitle">Informasi pemberi</h2><p>Kolom bertanda <b>*</b> wajib diisi.</p></div></div>
-          <div class="field"><label for="giverName">Nama pemberi <b>*</b></label><input id="giverName" name="giverName" maxlength="255" placeholder="Contoh: Budi Santoso" required /><small class="error" id="nameError"></small></div>
+          <div class="field"><label for="giverName">Nama pemberi <b>*</b></label><input id="giverName" name="giverName" maxlength="255" placeholder="Contoh: Ahmad Fauzi" required /><small class="error" id="nameError"></small></div>
           <div class="field"><label for="amount">Nominal <b>*</b></label><div class="currency-input"><span>Rp</span><input id="amount" name="amount" inputmode="numeric" autocomplete="off" placeholder="0" required /></div><small class="hint">Masukkan angka positif. Nominal akan diformat sebagai Rupiah.</small><small class="error" id="amountError"></small></div>
           <div class="field"><label for="notes">Keterangan <em>Opsional</em></label><textarea id="notes" name="notes" maxlength="1000" rows="4" placeholder="Contoh: Teman ayah"></textarea></div>
           <div class="form-actions"><button type="button" class="secondary-button" data-go="dashboard">Batal</button><button type="submit" class="primary-button" id="submitButton">Simpan Amplop <span>→</span></button></div>
